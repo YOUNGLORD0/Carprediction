@@ -1,8 +1,6 @@
-.vercel/
-.git/
-*.ipynb
-*.csv
-*.log
-__pycache__/
-prediksi_mobil.ipynb
-toyota.csv
+*.sav
+*.pkl
+
+!models/ridge_best_compressed.sav
+!models/scaler_compressed.sav
+!models/columns_compressed.pkl
