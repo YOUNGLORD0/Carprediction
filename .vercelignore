@@ -1,8 +1,0 @@
-.vercel/
-.git/
-*.ipynb
-*.csv
-*.log
-__pycache__/
-prediksi_mobil.ipynb
-toyota.csv

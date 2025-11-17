@@ -1,17 +1,22 @@
 from flask import Flask, request, render_template, flash
 import pandas as pd
 import joblib
+import os
 
+# ==========================
+# APP INIT
+# ==========================
 app = Flask(__name__)
 app.secret_key = "secret123"
 
+# ==========================
+# LOAD MODEL & PREPROCESSOR (SAFE PATH)
+# ==========================
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# ==========================
-# LOAD MODEL & PREPROCESSOR
-# ==========================
-model = joblib.load("models/ridge_best.sav")
-scaler = joblib.load("models/scaler.sav")
-columns = joblib.load("models/columns.pkl")
+model = joblib.load(os.path.join(BASE_DIR, "models/ridge_best.sav"))
+scaler = joblib.load(os.path.join(BASE_DIR, "models/scaler.sav"))
+columns = joblib.load(os.path.join(BASE_DIR, "models/columns.pkl"))
 
 
 # ==========================
@@ -79,15 +84,13 @@ def index():
             "rupiah": f"Rp {pred_rupiah:,.0f}"
         }
 
-        # Return result (NO redirect → prevent form reset)
         return render_template("index.html", result=result)
 
-    # GET request → no result yet
     return render_template("index.html", result=None)
 
 
 # ==========================
-# RUN SERVER (DEV MODE)
+# RUN LOCAL ONLY
 # ==========================
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000)
