@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediksi Harga Mobil Toyota Bekas</title>
+    <link rel="icon" type="image/png" href="/static/favicon.png">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<header class="hero-header">
+    <h1>Prediksi Harga Mobil Toyota Bekas</h1>
+    <p class="subtext">
+        Aplikasi pintar berbasis Machine Learning untuk memprediksi harga mobil Toyota bekas
+        menggunakan teknologi <span class="highlight">Ridge Regression</span>.
+    </p>
+
+    <button id="darkToggle" class="dark-btn">🌙</button>
+</header>
+
+<section class="main-section">
+
+    <!-- FORM -->
+    <div class="card upload-card">
+        <h2>Masukkan Detail Mobil</h2>
+        <p class="card-desc">Lengkapi informasi di bawah untuk melihat prediksi harga mobil.</p>
+
+        <form method="POST" id="formPrediksi" onsubmit="return validateForm()">
+
+            <div class="form-grid">
+
+                <!-- MODEL -->
+                <div class="input-group">
+                    <label>Model Mobil</label>
+                    <div class="ios-select-wrapper">
+                        <span class="ios-select-icon">🚗</span>
+                        <div class="ios-select-display" id="display-model">Pilih model mobil
+                            <span class="ios-arrow">▼</span>
+                        </div>
+                        <ul class="ios-select-list" id="list-model">
+                            <li data-value="Corolla">Corolla</li>
+                            <li data-value="Yaris">Yaris</li>
+                            <li data-value="RAV4">RAV4</li>
+                            <li data-value="Auris">Auris</li>
+                            <li data-value="Camry">Camry</li>
+                            <li data-value="Aygo">Aygo</li>
+                            <li data-value="C-HR">C-HR</li>
+                            <li data-value="GT86">GT86</li>
+                            <li data-value="Prius">Prius</li>
+                        </ul>
+                        <input type="hidden" name="model" id="model">
+                    </div>
+                </div>
+
+                <!-- TRANSMISSION -->
+                <div class="input-group">
+                    <label>Transmisi</label>
+                    <div class="ios-select-wrapper">
+                        <span class="ios-select-icon">⚙️</span>
+                        <div class="ios-select-display" id="display-trans">Pilih jenis transmisi
+                            <span class="ios-arrow">▼</span>
+                        </div>
+                        <ul class="ios-select-list" id="list-trans">
+                            <li data-value="Manual">Manual</li>
+                            <li data-value="Automatic">Automatic</li>
+                            <li data-value="Semi-Auto">Semi-Auto</li>
+                            <li data-value="Other">Other</li>
+                        </ul>
+                        <input type="hidden" name="transmission" id="transmission">
+                    </div>
+                </div>
+
+                <!-- BAHAN BAKAR -->
+                <div class="input-group">
+                    <label>fuelType (Bahan Bakar)</label>
+                    <div class="ios-select-wrapper">
+                        <span class="ios-select-icon">⛽</span>
+                        <div class="ios-select-display" id="display-fuel">Pilih bahan bakar
+                            <span class="ios-arrow">▼</span>
+                        </div>
+                        <ul class="ios-select-list" id="list-fuel">
+                            <li data-value="Petrol">Petrol</li>
+                            <li data-value="Diesel">Diesel</li>
+                            <li data-value="Hybrid">Hybrid</li>
+                            <li data-value="Other">Other</li>
+                        </ul>
+                        <input type="hidden" name="fuelType" id="fuelType">
+                    </div>
+                </div>
+
+                <!-- TAHUN -->
+                <div class="input-group">
+                    <label for="year">year (Tahun)</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📅</span>
+                        <input id="year" type="number" name="year" value="2020" required>
+                    </div>
+                </div>
+
+                <!-- MILEAGE -->
+                <div class="input-group">
+                    <label for="mileage">Mileage (Kilometer)</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🛣️</span>
+                        <input id="mileage" type="number" name="mileage" value="10000" required>
+                    </div>
+                </div>
+
+                <!-- TAX -->
+                <div class="input-group">
+                    <label for="tax">Tax (Pajak Tahunan)</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">💰</span>
+                        <input id="tax" type="number" name="tax" value="150" required>
+                    </div>
+                </div>
+
+                <!-- MPG -->
+                <div class="input-group">
+                    <label for="mpg">MPG (Konsumsi Bahan Bakar)</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">📈</span>
+                        <input id="mpg" type="number" step="0.1" name="mpg" value="50.0" required>
+                    </div>
+                </div>
+
+                <!-- ENGINE -->
+                <div class="input-group">
+                    <label for="engineSize">Engine Size (CC Mobil)</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔧</span>
+                        <input id="engineSize" type="number" step="0.1" name="engineSize" value="1.5" required>
+                    </div>
+                </div>
+
+            </div>
+
+            <button class="btn-submit" type="submit">
+                🚀 Prediksi Harga
+            </button>
+        </form>
+    </div>
+
+    <!-- HASIL -->
+    {% if result %}
+    <div id="result-section" class="card result-card">
+        <h2>Hasil Prediksi Harga</h2>
+
+        <div class="result-grid">
+            <div class="result-box">
+                <p>Harga (Euro)</p>
+                <h3>{{ result.euro }}</h3>
+            </div>
+
+            <div class="result-box">
+                <p>Harga (Rupiah)</p>
+                <h3>{{ result.rupiah }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card chart-card">
+        <h2>Tren Harga Model Toyota</h2>
+        <canvas id="priceChart"></canvas>
+    </div>
+
+    <script>
+        new Chart(document.getElementById("priceChart"), {
+            type: 'line',
+            data: {
+                labels: ['Aygo','Yaris','Corolla','Camry','C-HR','RAV4','Prius'],
+                datasets: [{
+                    label: 'Harga Rata-rata (€)',
+                    data: [7000,9000,12000,15000,14000,17000,13000],
+                    borderColor: '#00b894',
+                    borderWidth: 3,
+                    tension: 0.3
+                }]
+            }
+        });
+    </script>
+    {% endif %}
+
+</section>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+    <div class="loader"></div>
+    <p class="loading-text">
+        <span class="loader-emoji">🤖</span>
+        <span class="typing">Sedang menganalisis data mobil...</span>
+    </p>
+</div>
+
+<!-- SUCCESS TOAST -->
+<div id="toast" class="toast">
+    <span class="toast-icon">✅</span>
+    <span class="toast-text">Prediksi berhasil dibuat!</span>
+</div>
+
+<!-- WARNING TOAST -->
+<div id="toast-warning" class="toast warning">
+    <span class="toast-icon">⚠️</span>
+    <span class="toast-text">Mohon lengkapi semua detail mobil terlebih dahulu.</span>
+</div>
+
+<script>
+/* ========== DROPDOWN ========== */
+function setupDropdown(displayId, listId, inputId) {
+    const display = document.getElementById(displayId);
+    const list = document.getElementById(listId);
+    const hidden = document.getElementById(inputId);
+
+    display.addEventListener("click", () => {
+        list.style.display = list.style.display === "block" ? "none" : "block";
+        display.classList.toggle("open");
+    });
+
+    list.querySelectorAll("li").forEach(item => {
+        item.addEventListener("click", () => {
+            display.childNodes[0].nodeValue = item.innerText;
+            hidden.value = item.dataset.value;
+            list.style.display = "none";
+        });
+    });
+}
+
+setupDropdown("display-model", "list-model", "model");
+setupDropdown("display-trans", "list-trans", "transmission");
+setupDropdown("display-fuel", "list-fuel", "fuelType");
+
+
+/* ========== DARK MODE ========== */
+const toggle = document.getElementById("darkToggle");
+
+if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+    document.documentElement.classList.add("dark");
+    toggle.textContent = "☀️";
+}
+
+toggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    document.documentElement.classList.toggle("dark");
+
+    if (document.body.classList.contains("dark")) {
+        toggle.textContent = "☀️";
+        localStorage.setItem("theme", "dark");
+    } else {
+        toggle.textContent = "🌙";
+        localStorage.setItem("theme", "light");
+    }
+});
+
+
+/* ========== VALIDASI FORM ========== */
+function validateForm() {
+
+    if (!document.getElementById("model").value ||
+        !document.getElementById("transmission").value ||
+        !document.getElementById("fuelType").value) 
+    {
+        showWarning();
+        return false; 
+    }
+
+    showLoading();
+    return true;
+}
+
+
+/* ========== LOADING ========== */
+function showLoading() {
+    document.getElementById("loading-overlay").style.display = "flex";
+}
+
+/* ========== AUTO SCROLL ========== */
+window.addEventListener("load", () => {
+    const result = document.getElementById("result-section");
+    if (result) {
+        setTimeout(() => {
+            result.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }, 300);
+    }
+});
+
+/* ========== TOAST SUCCESS ========== */
+setTimeout(() => {
+    const toast = document.getElementById("toast");
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}, 800);
+
+/* ========== TOAST WARNING ========== */
+function showWarning() {
+    const toast = document.getElementById("toast-warning");
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
+}
+</script>
+
+</body>
+</html>
